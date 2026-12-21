@@ -27,6 +27,20 @@ jobs:
       - name: Perform cross compile
         if: ${{ matrix.cross_compile }}
         run: make cross
+  test-windows-arm64:
+    name: Build and test on Windows ARM64
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: ^1.22
+      - name: Build
+        run: go build -o kompose.exe .
+      - name: Run tests
+        # pkg/transformer/openshift has a test that hardcodes Unix paths
+        # (TestGetComposeFileDir) and fails on any Windows runner, not just ARM64.
+        run: go test (go list ./cmd/... ./pkg/... | Where-Object { $_ -notmatch 'transformer/openshift$' })
   docs:
     name: Build docs and Coveralls integration
     runs-on: ubuntu-latest
