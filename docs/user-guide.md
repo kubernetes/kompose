@@ -154,7 +154,7 @@ services:
     ports:
       - '80:80'
     labels:
-      kompose.controller.expose.port: true
+      kompose.controller.port.expose: true
 ```
 
 ### kompose.controller.type
