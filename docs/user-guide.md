@@ -78,6 +78,10 @@ Labels are an important kompose concept as they allow you to add Kubernetes modi
 | `String` | `Forbid`, `Allow`, `Never` |
 | [`kompose.cronjob.schedule`](#komposecronjobschedule) | Schedule |
 | `String` | `1 * * * *` |
+| [`kompose.ephemeral-storage.limit`](#komposeephemeral-storagelimit) | Ephemeral storage limit for the container (set under `deploy.labels`) |
+| `String` | `1Gi` |
+| [`kompose.ephemeral-storage.request`](#komposeephemeral-storagerequest) | Ephemeral storage request for the container (set under `deploy.labels`) |
+| `String` | `1Gi` |
 | [`kompose.hpa.cpu`](#komposehpacpu) | CPU utilization percentage that triggers autoscaling |
 | `Percentage` | `50%` |
 | [`kompose.hpa.memory`](#komposehpamemory) | Memory utilization threshold that triggers autoscaling |
@@ -132,6 +136,8 @@ Labels are an important kompose concept as they allow you to add Kubernetes modi
 | `Array` | `["CMD", "echo", "OK"]` |
 | [`kompose.service.healthcheck.readiness.timeout`](#komposeservicehealthcheckreadinesstimeout) | Timeout for a single readiness probe |
 | `Duration` | `5s` |
+| [`kompose.service.name_override`](#komposeservicename_override) | Overrides the name of the generated Kubernetes resources |
+| `String` | `my-web` |
 | [`kompose.service.nodeport.port`](#komposeservicenodeportport) | Specific port number to be used as NodePort |
 | `Integer` | `30000` |
 | [`kompose.service.type`](#komposeservicetype) | Type of service |
@@ -197,6 +203,36 @@ services:
     image: busybox
     labels:
       kompose.cronjob.schedule: "*/5 * * * *"
+```
+
+### kompose.ephemeral-storage.limit
+
+Sets the `ephemeral-storage` resource limit. This label is read from `deploy.labels`, not from the service's `labels`.
+
+```yaml
+services:
+  app:
+    image: node:18-alpine
+    ports:
+      - 3000:3000
+    deploy:
+      labels:
+        kompose.ephemeral-storage.limit: 1Gi
+```
+
+### kompose.ephemeral-storage.request
+
+Sets the `ephemeral-storage` resource request. This label is read from `deploy.labels`, not from the service's `labels`.
+
+```yaml
+services:
+  app:
+    image: node:18-alpine
+    ports:
+      - 3000:3000
+    deploy:
+      labels:
+        kompose.ephemeral-storage.request: 1Gi
 ```
 
 ### kompose.hpa.cpu
@@ -491,6 +527,18 @@ services:
     image: custom-web
     labels:
       kompose.service.healthcheck.readiness.timeout: 5s
+```
+
+### kompose.service.name_override
+
+Uses the given value, instead of the compose service name, as the name of the generated Kubernetes resources.
+
+```yaml
+services:
+  web:
+    image: nginx
+    labels:
+      kompose.service.name_override: my-web
 ```
 
 ### kompose.service.nodeport.port
